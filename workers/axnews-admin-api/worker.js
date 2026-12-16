@@ -1,3 +1,5 @@
+import { handleSocialRequest } from "./social.js";
+
 const GITHUB_OWNER = "axie999666-create";
 const GITHUB_REPO = "republic-of-axie";
 
@@ -248,6 +250,16 @@ export default {
           env,
           corsHeaders
         );
+      }
+
+
+      if (url.pathname.startsWith("/social/")) {
+        return await handleSocialRequest(request, env, corsHeaders, url, {
+          allowedOrigins: ALLOWED_ORIGINS,
+          requireAuth,
+          getNewsFile,
+          signText
+        });
       }
 
 
@@ -5498,7 +5510,8 @@ function normalizeProvidedTranslations(input) {
 
 async function translateNews(env, title, content, history = [], agencyId = "") {
   const translations = {};
-  if (!env.AI) return { translations, translationStatus: "failed" };
+  const translationErrors = {};
+  if (!env.AI) return { translations, translationStatus: "failed", translationErrors: { en: "AI 服务未配置", ja: "AI 服务未配置" } };
   await Promise.all(["en", "ja"].map(async language => {
     try {
       const examples = selectTranslationExamples(history, title, content, language, agencyId);
@@ -5513,9 +5526,15 @@ async function translateNews(env, title, content, history = [], agencyId = "") {
       translations[language] = { title: translatedTitle, content: translatedContent.join("") };
     } catch (error) {
       console.warn("News translation failed", language, error.message);
+      const message = String(error.message || "");
+      translationErrors[language] = /timed out/i.test(message)
+        ? "翻译请求超时，请重试"
+        : /429|3036|quota|rate.limit/i.test(message)
+          ? "AI 服务额度或速率限制，请稍后重试"
+          : "AI 翻译服务暂时不可用，请稍后重试";
     }
   }));
-  return { translations, translationStatus: translations.en && translations.ja ? "complete" : "partial" };
+  return { translations, translationErrors, translationStatus: translations.en && translations.ja ? "complete" : translations.en || translations.ja ? "partial" : "failed" };
 }
 
 // Learn only from translations that the admin has confirmed through publish/save.
@@ -5587,10 +5606,10 @@ async function translateText(env, text, language, examples = []) {
   let timer;
   try {
     const result = await Promise.race([
-      env.AI.run("@cf/qwen/qwen3-30b-a3b-fp8", { messages, max_tokens: 4096, temperature: 0.1 }),
+      env.AI.run("@cf/qwen/qwen3.8-27b", { messages, max_completion_tokens: 8192, reasoning_effort: "low", temperature: 0.1 }),
       new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("Translation timed out")), 55000); })
     ]);
-    let output = String(result.response || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+    let output = String(result.response || result.choices?.[0]?.message?.content || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
     output = output.replace(/AXIE_COUNTRY_NAME|阿[谢謝]国|republic of axie|アシーカ国|アーシー国/gi, country);
     if (!output || output.includes("<think>")) throw new Error("Empty translation");
     // Restore the separator consumed when splitting long articles.

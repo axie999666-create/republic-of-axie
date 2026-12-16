@@ -12,5 +12,12 @@
   },
   "vars": {
     "CITIZEN_VERIFY_API_BASE": "https://axie-citizens-admin-api.axie999666.workers.dev"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "SOCIAL_DB",
+      "database_name": "axnews-social",
+      "database_id": "2955b24d-2533-49c6-b835-021a67ec7066"
+    }
+  ]
 }
