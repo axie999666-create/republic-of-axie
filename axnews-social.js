@@ -3,7 +3,7 @@
   const STRINGS = {
     zh: {
       like: "点赞", liked: "已点赞", comments: "评论", share: "转发", copied: "新闻链接已复制",
-      shared: "已打开分享菜单", copyManual: "请复制这个链接：", copy: "复制链接", mail: "邮件", unavailable: "互动服务暂时不可用",
+      shared: "已打开分享菜单", systemShare: "分享到其他软件", copyManual: "请复制这个链接：", copy: "复制链接", mail: "邮件", unavailable: "互动服务暂时不可用",
       loading: "正在读取评论…", empty: "还没有评论，来写第一条吧。", name: "称呼（可选）",
       namePlaceholder: "访客", body: "评论内容", bodyPlaceholder: "写下你的看法（最多 500 字）…",
       send: "发表评论", sending: "正在发送…", more: "查看更多评论", close: "收起评论",
@@ -11,7 +11,7 @@
     },
     en: {
       like: "Like", liked: "Liked", comments: "Comments", share: "Share", copied: "Article link copied",
-      shared: "Share menu opened", copyManual: "Copy this link:", copy: "Copy link", mail: "Email", unavailable: "Interactions are unavailable right now",
+      shared: "Share menu opened", systemShare: "Share to apps", copyManual: "Copy this link:", copy: "Copy link", mail: "Email", unavailable: "Interactions are unavailable right now",
       loading: "Loading comments…", empty: "No comments yet. Be the first to write one.", name: "Name (optional)",
       namePlaceholder: "Visitor", body: "Comment", bodyPlaceholder: "Share your thoughts (up to 500 characters)…",
       send: "Post comment", sending: "Sending…", more: "More comments", close: "Hide comments",
@@ -19,7 +19,7 @@
     },
     ja: {
       like: "いいね", liked: "いいね済み", comments: "コメント", share: "共有", copied: "記事のリンクをコピーしました",
-      shared: "共有メニューを開きました", copyManual: "このリンクをコピーしてください：", copy: "リンクをコピー", mail: "メール", unavailable: "現在、交流機能を利用できません",
+      shared: "共有メニューを開きました", systemShare: "アプリで共有", copyManual: "このリンクをコピーしてください：", copy: "リンクをコピー", mail: "メール", unavailable: "現在、交流機能を利用できません",
       loading: "コメントを読み込み中…", empty: "コメントはまだありません。最初のコメントをどうぞ。", name: "名前（任意）",
       namePlaceholder: "訪問者", body: "コメント", bodyPlaceholder: "ご意見を入力してください（最大500字）…",
       send: "投稿する", sending: "送信中…", more: "さらに表示", close: "コメントを閉じる",
@@ -212,14 +212,10 @@
         else loadComments(id, true);
       }
     });
-    share.addEventListener("click", async () => {
+    share.addEventListener("click", () => {
       const url = new URL("AXNews.html", location.href);
       url.search = ""; url.searchParams.set("lang", language); url.hash = "news-" + id;
       status.textContent = "";
-      if (navigator.share) {
-        try { await navigator.share({title: shown.title, url: url.href}); status.textContent = words.shared; return; }
-        catch (error) { if (error.name === "AbortError") return; }
-      }
       if (!shareOptions.hidden) { shareOptions.hidden = true; share.setAttribute("aria-expanded", "false"); return; }
       const message = `${shown.title}\n${url.href}`;
       const telegram = new URL("https://t.me/share/url");
@@ -227,6 +223,14 @@
       const whatsapp = new URL("https://api.whatsapp.com/send"); whatsapp.searchParams.set("text", message);
       const email = new URL("mailto:"); email.searchParams.set("subject", shown.title); email.searchParams.set("body", message);
       shareOptions.replaceChildren();
+      if (navigator.share) {
+        const native = document.createElement("button"); native.type = "button"; native.textContent = words.systemShare;
+        native.addEventListener("click", async () => {
+          try { await navigator.share({title: shown.title, url: url.href}); status.textContent = words.shared; }
+          catch (error) { if (error.name !== "AbortError") status.textContent = words.copyManual + " " + url.href; }
+        });
+        shareOptions.append(native);
+      }
       for (const [label, href] of [["Telegram", telegram.href], ["WhatsApp", whatsapp.href], [words.mail, email.href]]) {
         const link = document.createElement("a"); link.href = href; link.textContent = label;
         if (!href.startsWith("mailto:")) { link.target = "_blank"; link.rel = "noopener noreferrer"; link.referrerPolicy = "no-referrer"; }
