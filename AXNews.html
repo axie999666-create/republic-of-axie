@@ -569,8 +569,8 @@ function renderNews() {
     const content = document.createElement("p");
     content.textContent = shown.content;
     card.appendChild(content);
-    window.AXNewsSocial?.mount(card, news, shown, language);
     newsList.appendChild(card);
+    window.AXNewsSocial?.mount(card, news, shown, language);
   });
 }
 function escapeHTML(text) {
