@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#071426">
+  <title>新闻评论管理 | 阿谢国管理中心</title>
+  <style>
+    :root { color-scheme: dark; --line: rgba(150,190,230,.2); --muted: #aebfd6; --blue: #83c8ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: #eef5ff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; background: radial-gradient(ellipse at 50% -25%, #17365b, transparent 55%), linear-gradient(145deg, #071426, #0b1f3a 55%, #102b4c); }
+    a { color: inherit; }
+    .shell { width: min(1000px, calc(100% - 32px)); margin: auto; padding: 26px 0 56px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 28px; }
+    .topbar h1 { margin: 0; font-size: clamp(22px, 4vw, 31px); }
+    .topbar p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 9px 14px; border: 1px solid rgba(131,200,255,.28); border-radius: 10px; color: #e6f2ff; background: rgba(64,120,178,.18); font: inherit; text-decoration: none; cursor: pointer; }
+    .button:hover, .button:focus-visible { border-color: var(--blue); background: rgba(64,120,178,.3); }
+    .button.primary { background: #286dab; border-color: #6ab9ec; font-weight: 700; }
+    .button:disabled { opacity: .55; cursor: wait; }
+    .panel { padding: 24px; border: 1px solid var(--line); border-radius: 18px; background: rgba(14,35,62,.92); box-shadow: 0 12px 38px rgba(0,0,0,.22); }
+    .login { width: min(450px, 100%); margin: 7vh auto; }
+    h2 { margin: 0 0 9px; font-size: 21px; }
+    .muted { color: var(--muted); line-height: 1.6; }
+    .login label { display: block; margin: 19px 0 8px; }
+    input { width: 100%; min-height: 44px; padding: 11px 13px; border: 1px solid rgba(170,200,230,.3); border-radius: 10px; color: #fff; background: rgba(5,18,34,.75); font: inherit; }
+    input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #82d2ff; outline-offset: 3px; }
+    .login .button { width: 100%; margin-top: 15px; }
+    .status { min-height: 25px; margin-top: 15px; color: #f5c0c0; font-size: 13px; }
+    [hidden] { display: none !important; }
+    .workspace-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+    .workspace-head p { margin: 0; color: var(--muted); font-size: 14px; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 19px 0 14px; }
+    .filters button[aria-pressed="true"] { color: #fff; border-color: #70caff; background: #235c92; }
+    .comment { padding: 20px 0; border-top: 1px solid var(--line); }
+    .comment-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+    .comment-meta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 13px; }
+    .comment-meta time, .state { color: var(--muted); }
+    .state.hidden-state { color: #f2c26b; }
+    .article-link { display: inline-block; margin-top: 7px; color: #9bd4ff; font-size: 13px; overflow-wrap: anywhere; }
+    .comment p { margin: 13px 0; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .empty { padding: 20px 0; color: var(--muted); }
+    footer { margin-top: 30px; color: #8298b3; text-align: center; font-size: 12px; }
+    @media(max-width:600px) { .shell { padding-top: 18px; } .panel { padding: 18px; } .topbar { align-items: flex-start; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div><h1>💬 新闻评论管理</h1><p>阿谢国管理中心 · AXNews 读者评论</p></div>
+      <nav class="links" aria-label="后台导航"><a class="button" href="index.html">← 管理中心</a><a class="button" href="../AXNews.html">查看 AXNews ↗</a><button class="button" id="logout" type="button" hidden>退出登录</button></nav>
+    </header>
+
+    <main>
+      <section class="panel login" id="loginView" aria-labelledby="loginTitle">
+        <h2 id="loginTitle">管理员登录</h2>
+        <p class="muted">使用与 AXNews 新闻管理相同的管理员密码。凭证仅保存在当前页面内存中。</p>
+        <form id="loginForm"><label for="password">管理员密码</label><input id="password" type="password" autocomplete="current-password" required><button class="button primary" id="loginButton" type="submit">登录并查看评论</button></form>
+        <p class="status" id="loginStatus" role="status"></p>
+      </section>
+
+      <section class="panel" id="workspace" hidden aria-labelledby="commentsTitle">
+        <div class="workspace-head"><div><h2 id="commentsTitle">最新评论</h2><p>可隐藏或恢复评论；操作不会删除原始记录。这里显示最近 100 条。</p></div><button class="button" id="refresh" type="button">刷新</button></div>
+        <div class="filters" aria-label="评论筛选"><button class="button" type="button" data-filter="all" aria-pressed="true">全部</button><button class="button" type="button" data-filter="visible" aria-pressed="false">公开</button><button class="button" type="button" data-filter="hidden" aria-pressed="false">已隐藏</button></div>
+        <p class="status" id="commentStatus" role="status"></p>
+        <div id="commentList"><p class="empty">正在读取评论……</p></div>
+      </section>
+    </main>
+    <footer>© Republic of Axie · 阿谢国管理中心</footer>
+  </div>
+  <script>
+  (() => {
+    const API = "https://axnews-admin-api.axie999666.workers.dev";
+    const byId = id => document.getElementById(id);
+    let token = "";
+    let comments = [];
+    let titles = new Map();
+    let filter = "all";
+
+    async function api(path, options = {}) {
+      const headers = new Headers(options.headers || {});
+      if (token) headers.set("Authorization", "Bearer " + token);
+      if (options.body) headers.set("Content-Type", "application/json");
+      const response = await fetch(API + path, {...options, headers, cache: "no-store"});
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 401 && path !== "/login") {
+        signOut();
+        throw new Error("登录已过期，请重新登录。");
+      }
+      if (!response.ok || !data.success) throw new Error(data.error || "服务暂时不可用");
+      return data;
+    }
+    function showWorkspace() {
+      byId("loginView").hidden = true;
+      byId("workspace").hidden = false;
+      byId("logout").hidden = false;
+    }
+    function signOut() {
+      token = "";
+      comments = [];
+      titles = new Map();
+      byId("workspace").hidden = true;
+      byId("loginView").hidden = false;
+      byId("logout").hidden = true;
+      byId("password").value = "";
+    }
+    async function load() {
+      if (!token) return;
+      byId("commentStatus").textContent = "正在读取评论……";
+      try {
+        const [commentData, newsData] = await Promise.all([
+          api("/social/admin/comments"),
+          api("/news").catch(() => ({news: []}))
+        ]);
+        comments = Array.isArray(commentData.comments) ? commentData.comments : [];
+        titles = new Map((newsData.news || []).map(news => [news.id, news.title]));
+        byId("commentStatus").textContent = `最近 ${comments.length} 条评论`;
+        render();
+      } catch (error) {
+        byId("commentStatus").textContent = "无法读取评论：" + error.message;
+      }
+    }
+    function render() {
+      const list = byId("commentList");
+      list.replaceChildren();
+      const shown = comments.filter(item => filter === "all" || (filter === "hidden") === Boolean(item.hidden));
+      if (!shown.length) { const p = document.createElement("p"); p.className = "empty"; p.textContent = "此分类暂无评论。"; list.append(p); return; }
+      for (const item of shown) {
+        const row = document.createElement("article"); row.className = "comment";
+        const head = document.createElement("div"); head.className = "comment-head";
+        const meta = document.createElement("div"); meta.className = "comment-meta";
+        const author = document.createElement("strong"); author.textContent = item.author;
+        const time = document.createElement("time");
+        const date = new Date(item.createdAt);
+        time.dateTime = date.toISOString();
+        time.textContent = new Intl.DateTimeFormat("zh-CN", {timeZone: "Asia/Tokyo", year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit"}).format(date);
+        const state = document.createElement("span"); state.className = "state" + (item.hidden ? " hidden-state" : ""); state.textContent = item.hidden ? "已隐藏" : "公开";
+        meta.append(author, time, state);
+        head.append(meta);
+        const link = document.createElement("a"); link.className = "article-link";
+        link.href = "../AXNews.html#news-" + encodeURIComponent(item.newsId);
+        link.target = "_blank"; link.rel = "noopener noreferrer";
+        link.textContent = titles.get(item.newsId) || item.newsId;
+        const body = document.createElement("p"); body.textContent = item.body;
+        const button = document.createElement("button"); button.type = "button"; button.className = "button";
+        button.textContent = item.hidden ? "恢复评论" : "隐藏评论";
+        button.addEventListener("click", async () => {
+          button.disabled = true;
+          try {
+            await api("/social/admin/moderate", {method: "POST", body: JSON.stringify({id: item.id, hidden: !item.hidden})});
+            await load();
+          } catch (error) {
+            byId("commentStatus").textContent = "操作失败：" + error.message;
+            button.disabled = false;
+          }
+        });
+        row.append(head, link, body, button); list.append(row);
+      }
+    }
+    byId("loginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = byId("loginButton"); button.disabled = true;
+      byId("loginStatus").textContent = "";
+      try {
+        const data = await api("/login", {method: "POST", body: JSON.stringify({password: byId("password").value})});
+        token = data.token;
+        if (!token) throw new Error("服务器未返回登录凭证");
+        byId("password").value = "";
+        showWorkspace();
+        await load();
+      } catch (error) {
+        byId("loginStatus").textContent = error.message;
+      } finally { button.disabled = false; }
+    });
+    byId("logout").addEventListener("click", signOut);
+    byId("refresh").addEventListener("click", load);
+    document.querySelectorAll("[data-filter]").forEach(button => button.addEventListener("click", () => {
+      filter = button.dataset.filter;
+      document.querySelectorAll("[data-filter]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+      render();
+    }));
+  })();
+  </script>
+  <script src="../common/traditional-chinese-loader.js"></script>
+</body>
+</html>
