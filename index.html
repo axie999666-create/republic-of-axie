@@ -856,6 +856,15 @@ nav a:hover, nav .button:hover { background: #163b5c; text-decoration: none; }
 .card { border: 1px solid rgba(126,203,255,.12); }
 .card h2 { line-height: 1.4; }
 .card p, .news-item, .city { overflow-wrap: anywhere; }
+.visitor-guide-intro { max-width: 780px; margin: 0 0 20px; color: var(--ax-muted); }
+.visitor-guide-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.visitor-guide-item { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; min-height: 178px; padding: 20px; border: 1px solid rgba(79,195,255,.18); border-radius: 14px; background: rgba(255,255,255,.035); }
+.visitor-guide-item .guide-icon { font-size: 24px; line-height: 1; }
+.visitor-guide-item h3 { margin: 0; color: #b9e4ff; font-size: 17px; }
+.visitor-guide-item p { margin: 0; color: var(--ax-muted); font-size: 14px; }
+.visitor-guide-item a { margin-top: auto; color: var(--ax-blue); font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.fictional-project-note { margin: 18px 0 0; padding: 13px 16px; border-left: 3px solid var(--ax-mint); border-radius: 8px; background: rgba(79,195,255,.06); color: var(--ax-muted); font-size: 13px; }
+@media (max-width: 700px) { .visitor-guide-grid { grid-template-columns: 1fr; } .visitor-guide-item { min-height: 0; } }
 .timer { font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) {
   header { padding: 30px 20px 26px; }
@@ -1222,6 +1231,15 @@ html.motion-ready #main-content .container > .card.is-visible .symbol-figure:nth
     国家介绍
   </a>
 
+  <a
+    href="#visitor-guide"
+    data-zh="新访客导览"
+    data-en="Visitor Guide"
+    data-jp="初めての方へ"
+  >
+    新访客导览
+  </a>
+
 
   <a
     href="#history"
@@ -1396,6 +1414,37 @@ html.motion-ready #main-content .container > .card.is-visible .symbol-figure:nth
     📜 查看国家宪法
   </a>
 
+</section>
+
+
+<!-- =====================================================
+     新访客导览
+===================================================== -->
+
+<section id="visitor-guide" class="card">
+  <h2 data-zh="新访客导览" data-en="A quick guide for visitors" data-jp="初めての方へのご案内">新访客导览</h2>
+  <p class="visitor-guide-intro" data-zh="第一次来到阿谢国？从国家设定开始，继续了解近期动态，再选择适合你的参与方式。" data-en="New to the Republic of Axie? Start with the setting, catch up on recent updates, then choose how you would like to take part." data-jp="阿謝国へようこそ。まず国の設定を知り、最近の動きを確認してから、ご希望の参加方法をお選びください。">第一次来到阿谢国？从国家设定开始，继续了解近期动态，再选择适合你的参与方式。</p>
+  <div class="visitor-guide-grid">
+    <article class="visitor-guide-item">
+      <span class="guide-icon" aria-hidden="true">📖</span>
+      <h3 data-zh="了解国家设定" data-en="Explore the setting" data-jp="国の設定を知る">了解国家设定</h3>
+      <p data-zh="认识阿谢国的理念、制度和建国背景。" data-en="Learn about the Republic's principles, institutions, and founding." data-jp="阿謝国の理念、制度、建国の背景をご紹介します。">认识阿谢国的理念、制度和建国背景。</p>
+      <a href="constitution.html" data-zh="阅读国家宪法 →" data-en="Read the Constitution →" data-jp="憲法を読む →">阅读国家宪法 →</a>
+    </article>
+    <article class="visitor-guide-item">
+      <span class="guide-icon" aria-hidden="true">📰</span>
+      <h3 data-zh="追踪近期动态" data-en="Follow current updates" data-jp="最新情報を確認する">追踪近期动态</h3>
+      <p data-zh="浏览国家新闻，并查看历届选举记录。" data-en="Browse national news and review past election records." data-jp="国のニュースや過去の選挙記録をご覧ください。">浏览国家新闻，并查看历届选举记录。</p>
+      <a href="AXNews.html" data-zh="查看 AXNews →" data-en="Visit AXNews →" data-jp="AXNewsを見る →">查看 AXNews →</a>
+    </article>
+    <article class="visitor-guide-item">
+      <span class="guide-icon" aria-hidden="true">✦</span>
+      <h3 data-zh="参与与交流" data-en="Join the conversation" data-jp="参加・交流する">参与与交流</h3>
+      <p data-zh="查看国民登记入口，或向项目团队发送留言。" data-en="Find citizen registration or send a message to the project team." data-jp="国民登録の案内を確認するか、運営チームへメッセージをお送りください。">查看国民登记入口，或向项目团队发送留言。</p>
+      <a href="/admin/citizen-registration.html" data-zh="了解国民登记 →" data-en="View citizen registration →" data-jp="国民登録を見る →">了解国民登记 →</a>
+    </article>
+  </div>
+  <p class="fictional-project-note" data-zh="项目说明：阿谢国是以 Mini World 为背景的架空世界观与创作项目。本网站介绍的是项目设定，登记和选举等内容均属于该虚拟项目。" data-en="Project note: The Republic of Axie is a fictional world-building project set in Mini World. This website describes the project's setting; registration and elections are part of the fictional project." data-jp="プロジェクトについて：阿謝国は Mini World を舞台にした架空の世界観・創作プロジェクトです。本サイトの登録や選挙などは、プロジェクト内の設定です。">项目说明：阿谢国是以 Mini World 为背景的架空世界观与创作项目。本网站介绍的是项目设定，登记和选举等内容均属于该虚拟项目。</p>
 </section>
 
 
