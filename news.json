@@ -2,6 +2,30 @@
   {
     "translations": {
       "en": {
+        "title": "The Presidential Election Will Begin Tomorrow",
+        "content": "The first presidential election will begin at 0:00 tomorrow. Please pay attention and vote actively."
+      },
+      "ja": {
+        "title": "大統領選挙は明日開始されます。",
+        "content": "第1回大統領選挙は明日0時に開始されます。皆様のご注目と積極的な投票をお願いいたします。"
+      }
+    },
+    "translationStatus": "complete",
+    "translationReviewed": true,
+    "title": "总统选举将在明日开始",
+    "date": "阿谢4年1月2日",
+    "author": "总统工作部",
+    "agencyId": "president",
+    "content": "第一届总统选举将在明日0点开始，请大家关注并积极投票。",
+    "image1": "",
+    "image2": "",
+    "image3": "",
+    "timestamp": 1798867463597,
+    "id": "9b62b827"
+  },
+  {
+    "translations": {
+      "en": {
         "title": "Today is Axie year 4.",
         "content": "republic of axie officially welcomes Axie Year 4. At this moment of bidding farewell to the old and welcoming the new, republic of axie extends its sincere New Year wishes to all its citizens!\n\nLooking back on the past year, republic of axie has continued to take new steps in national construction, urban planning, transportation development, economic systems, and social development. From the urban construction of New Axie City, to the ongoing planning and development of the Axie Railway, to the gradual refinement of the nation's various foundational systems, we have witnessed the continuous growth and progress of republic of axie.\n\nThe past year has been one filled with exploration and construction. In the course of its development, republic of axie has continuously accumulated experience, gradually improved its national governance system, and strived to build a more modern, convenient, and vibrant nation.\n\nLooking ahead to Axie Year 4, republic of axie will continue to advance urban construction and infrastructure development, improve the public transportation system, promote the development of economic and financial institutions, and continue to improve the living environment of its citizens. At the same time, republic of axie will continue to uphold the principles of peace, freedom, equality, and development, striving to build a more beautiful, open, and inclusive nation.\n\nA new year means a new beginning, and also new hope. The development of the nation depends on every effort, and the achievement of every goal will become an important step on the path forward for republic of axie.\n\nA new year, a new starting point, new hope.\n\nThe government of republic of axie wishes all citizens:\n\nHappy New Year, and may all things go well!\n\nMay republic of axie continue to develop in the new year and move toward an even more beautiful future!"
       },
